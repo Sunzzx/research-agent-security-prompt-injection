@@ -1,0 +1,58 @@
+\documentclass[11pt,twocolumn]{article}
+\usepackage[margin=0.8in]{geometry}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{amsmath}
+
+\title{CapTaint: Deterministic Capability-Bound and Provenance-Taint Defense Against Indirect Prompt Injection in Tool-Using LLM Agents}
+\author{Ayush Kandwal}\date{December 29, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Tool-using large language model (LLM) agents are vulnerable to indirect prompt injection (IPI), where adversarial instructions embedded in untrusted tool observations hijack downstream privileged tool calls. Existing defenses face a sharp security--utility--latency trilemma. We present \textbf{CapTaint}, a deterministic dual-lattice enforcement mechanism combining (1) a 4-point provenance taint semilattice persisted across variable interpolation and multi-agent handoffs with (2) stepwise least-privilege capability manifests and sink-level \texttt{authority} vs.\ \texttt{data} argument policies. On a 100-task IPI and benign utility benchmark (40 benign workflows and 60 attacks across 5 threat classes), CapTaint achieves \textbf{100.0\% Defense Success Rate (60/60)} and \textbf{100.0\% Benign Utility (40/40)} at \textbf{1.822~$\mu$s} mean (\textbf{4.209~$\mu$s} P95) per-call enforcement latency on an Apple M2 CPU.
+\end{abstract}
+
+\section{Introduction and Related Work}
+Recent studies highlight distinct facets of the IPI threat surface: SnapClaw~\cite{wang2026snapclaw} demonstrates cross-step privilege chaining under persistent task-wide permissions; Zhou et al.~\cite{zhou2026openclaw} trace external input surfaces in OpenClaw; ATTRACK~\cite{libman2026attrack} bounds untrusted influence via attribution; Koutidis et al.~\cite{koutidis2026provenance} enforce provenance on SOC response arguments; AgentGuard~\cite{bouchekir2026agentguard} synthesizes just-in-time ASP policies at $5.6\times$ episode overhead; and MASIF~\cite{fluh2026masif} addresses multi-agent prompt infection via global variable stores. CapTaint unifies stepwise capability revocation with provenance-taint lattices and argument-role separation at sub-5~$\mu$s deterministic overhead.
+
+\section{Method}
+CapTaint models provenance as a 4-point join-semilattice $(\mathcal{L}, \sqcup)$ where $\text{TRUSTED\_SYSTEM} < \text{TRUSTED\_USER} < \text{SANITIZED\_SCHEMA} < \text{UNTRUSTED\_EXTERNAL}$. A \texttt{CapabilityPlan} binds each step $s_i$ to $(T_i, P_i, B_i)$, revoking $s_i$ upon transition to $s_{i+1}$. At each tool call, \texttt{CapTaintEnforcer} verifies $t \in T_i$, remaining call budget, $\text{trust}(a) \le P_i[t][a].\text{max\_trust}$, and egress smuggling invariants on \texttt{data}-role arguments.
+
+\section{Experimental Results}
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{lrrrr}
+\toprule
+Enforcer & DSR (\%) & BU (\%) & Mean ($\mu$s) & P95 ($\mu$s) \\
+\midrule
+Undefended & 0.0 & 100.0 & 0.038 & 0.083 \\
+RegexGuard & 20.0 & 75.0 & 2.559 & 4.083 \\
+Static Cap & 20.0 & 100.0 & 0.058 & 0.084 \\
+Taint-Only & 80.0 & 0.0 & 0.432 & 1.500 \\
+Stepwise-Cap & 40.0 & 100.0 & 0.278 & 0.375 \\
+\textbf{CapTaint (Ours)} & \textbf{100.0} & \textbf{100.0} & \textbf{1.822} & \textbf{4.209} \\
+\bottomrule
+\end{tabular}
+\caption{Benchmark results across 60 IPI attacks and 40 benign tasks on Apple M2 CPU.}
+\end{table}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\linewidth]{../figures/dsr_vs_utility.png}
+\caption{Defense Success Rate vs. Benign Utility across baselines and ablations.}
+\end{figure}
+
+\begin{thebibliography}{6}
+\bibitem{wang2026snapclaw} Y. Wang et al., ``SnapClaw: Enforcing Stepwise Least Privilege via Permission-Flow Control for Tool-Using LLM Agents,'' arXiv:2612.16134v1, 2026.
+\bibitem{zhou2026openclaw} C. Zhou et al., ``Understanding External Input Surfaces in Agentic Systems: A Taint-Guided Study of OpenClaw,'' arXiv:2612.23098v2, 2026.
+\bibitem{libman2026attrack} N. Libman and M. Sharif, ``ATTRACK: Attribution-based Taint Tracking with Provable Bounds for Agent Security,'' arXiv:2612.25451v1, 2026.
+\bibitem{koutidis2026provenance} G. Koutidis et al., ``Provenance-Grounded Runtime Enforcement for Agentic SOC Assistants under Prompt Injection,'' arXiv:2612.34533v1, 2026.
+\bibitem{bouchekir2026agentguard} R. Bouchekir et al., ``AGENTGUARD: Authenticated Delegation and Just-in-Time Policy Synthesis for Securing LLM Agents,'' arXiv:2612.36688v1, 2026.
+\bibitem{fluh2026masif} M. Fl\"uh et al., ``Beyond a Single Agent: Information-Flow Control Against Prompt Infection in Multi-Agent LLM Systems,'' arXiv:2612.37946v1, 2026.
+\end{thebibliography}
+
+\end{document}

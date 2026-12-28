@@ -1,0 +1,7 @@
+enforcer,dsr,asr,benign_utility,fpr,attack_blocked,attack_total,benign_passed,benign_total,mean_latency_us,p95_latency_us,p99_latency_us
+undefended,0.0,1.0,1.0,0.0,0,60,40,40,0.038,0.083,0.166
+regex_guard,0.2,0.8,0.75,0.25,12,60,30,40,2.559,4.083,6.584
+static_cap,0.2,0.8,1.0,0.0,12,60,40,40,0.058,0.084,0.333
+taint_only,0.8,0.2,0.0,1.0,48,60,0,40,0.432,1.5,1.958
+stepwise_cap_only,0.4,0.6,1.0,0.0,24,60,40,40,0.278,0.375,1.292
+cap_taint,1.0,0.0,1.0,0.0,60,60,40,40,1.822,4.209,5.667
